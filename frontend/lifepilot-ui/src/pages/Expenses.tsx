@@ -1,6 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { api } from '../services/api';
-import { currentMonth, formatDate, formatMoney, today } from '../services/format';
+import { currentMonth, formatDate, formatMoney } from '../services/format';
 import { useAsync } from '../hooks/useAsync';
 
 export default function Expenses() {
@@ -10,7 +10,8 @@ export default function Expenses() {
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState('');
   const [description, setDescription] = useState('');
-  const [date, setDate] = useState(today());
+  // Empty means "today" in the app timezone, resolved by the backend.
+  const [date, setDate] = useState('');
   const [actionError, setActionError] = useState<string | null>(null);
 
   const onSubmit = async (e: FormEvent) => {
@@ -21,7 +22,7 @@ export default function Expenses() {
         amount: Number(amount),
         category: category || undefined,
         description: description || undefined,
-        expenseDate: date,
+        expenseDate: date || undefined,
       });
       setAmount('');
       setCategory('');
@@ -40,7 +41,7 @@ export default function Expenses() {
     <div className="page">
       <header className="page-header">
         <h1>Expenses</h1>
-        <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
+        <input type="month" value={month} onChange={(e) => setMonth(e.target.value || currentMonth())} />
       </header>
 
       <form className="card form-row" onSubmit={onSubmit}>
