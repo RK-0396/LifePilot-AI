@@ -6,6 +6,7 @@ import com.lifepilot.repository.ExpenseRepository;
 import com.lifepilot.repository.NoteRepository;
 import com.lifepilot.repository.ReminderRepository;
 import com.lifepilot.repository.TaskRepository;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -44,19 +45,20 @@ public class ActivityService {
 
     public List<ActivityItem> recentActivity(int limit) {
         UUID userId = currentUser.currentUserId();
+        Limit perType = Limit.of(limit);
         List<ActivityItem> items = new ArrayList<>();
-        tasks.findTop5ByUserIdOrderByCreatedAtDesc(userId).forEach(task -> items.add(new ActivityItem(
+        tasks.findByUserIdOrderByCreatedAtDesc(userId, perType).forEach(task -> items.add(new ActivityItem(
                 "TASK", task.getTitle(),
                 "Status " + task.getStatus() + (task.getDueDate() != null ? ", due " + task.getDueDate() : ""),
                 task.getCreatedAt())));
-        reminders.findTop5ByUserIdOrderByCreatedAtDesc(userId).forEach(reminder -> items.add(new ActivityItem(
+        reminders.findByUserIdOrderByCreatedAtDesc(userId, perType).forEach(reminder -> items.add(new ActivityItem(
                 "REMINDER", reminder.getTitle(),
                 "At " + reminder.getReminderTime().atZone(zone).toLocalDateTime(),
                 reminder.getCreatedAt())));
-        notes.findTop5ByUserIdOrderByCreatedAtDesc(userId).forEach(note -> items.add(new ActivityItem(
+        notes.findByUserIdOrderByCreatedAtDesc(userId, perType).forEach(note -> items.add(new ActivityItem(
                 "NOTE", note.getTitle() != null ? note.getTitle() : "Note",
                 abbreviate(note.getContent()), note.getCreatedAt())));
-        expenses.findTop5ByUserIdOrderByCreatedAtDesc(userId).forEach(expense -> items.add(new ActivityItem(
+        expenses.findByUserIdOrderByCreatedAtDesc(userId, perType).forEach(expense -> items.add(new ActivityItem(
                 "EXPENSE", expense.getCategory(),
                 currency + " " + expense.getAmount() + " on " + expense.getExpenseDate(),
                 expense.getCreatedAt())));

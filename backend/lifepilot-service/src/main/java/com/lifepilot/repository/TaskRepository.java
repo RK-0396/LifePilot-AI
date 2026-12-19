@@ -6,6 +6,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.LocalDate;
 import java.util.Collection;
+import org.springframework.data.domain.Limit;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -26,5 +28,5 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
 
     List<Task> findByUserIdAndTitleContainingIgnoreCase(UUID userId, String title);
 
-    List<Task> findTop5ByUserIdOrderByCreatedAtDesc(UUID userId);
+    List<Task> findByUserIdOrderByCreatedAtDesc(UUID userId, Limit limit);
 }
