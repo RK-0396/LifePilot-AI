@@ -13,10 +13,12 @@ export default function Expenses() {
   // Empty means "today" in the app timezone, resolved by the backend.
   const [date, setDate] = useState('');
   const [actionError, setActionError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!amount) return;
+    if (!amount || saving) return;
+    setSaving(true);
     try {
       await api.createExpense({
         amount: Number(amount),
@@ -31,6 +33,8 @@ export default function Expenses() {
       await Promise.all([expenses.reload(), summary.reload()]);
     } catch (err) {
       setActionError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -50,7 +54,7 @@ export default function Expenses() {
         <input placeholder="Category (e.g. Food)" value={category} onChange={(e) => setCategory(e.target.value)} />
         <input placeholder="Description" value={description} onChange={(e) => setDescription(e.target.value)} />
         <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-        <button className="btn primary" type="submit">Add expense</button>
+        <button className="btn primary" type="submit" disabled={saving}>Add expense</button>
       </form>
 
       {actionError && <p className="error">{actionError}</p>}

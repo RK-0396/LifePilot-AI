@@ -9,6 +9,7 @@ export default function Notes() {
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [actionError, setActionError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const run = async (action: () => Promise<unknown>) => {
     try {
@@ -22,12 +23,13 @@ export default function Notes() {
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!content.trim()) return;
+    if (!content.trim() || saving) return;
+    setSaving(true);
     void run(async () => {
       await api.createNote(title, content);
       setTitle('');
       setContent('');
-    });
+    }).finally(() => setSaving(false));
   };
 
   return (
@@ -50,7 +52,7 @@ export default function Notes() {
           value={content}
           onChange={(e) => setContent(e.target.value)}
         />
-        <button className="btn primary" type="submit">Save note</button>
+        <button className="btn primary" type="submit" disabled={saving}>Save note</button>
       </form>
 
       {(error || actionError) && <p className="error">{error ?? actionError}</p>}

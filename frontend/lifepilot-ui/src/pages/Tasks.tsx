@@ -11,6 +11,7 @@ export default function Tasks() {
   const [description, setDescription] = useState('');
   const [filter, setFilter] = useState<'ALL' | TaskStatus>('ALL');
   const [actionError, setActionError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const run = async (action: () => Promise<unknown>) => {
     try {
@@ -24,13 +25,14 @@ export default function Tasks() {
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!title.trim()) return;
+    if (!title.trim() || saving) return;
+    setSaving(true);
     void run(async () => {
       await api.createTask({ title, description: description || null, dueDate: dueDate || null });
       setTitle('');
       setDescription('');
       setDueDate('');
-    });
+    }).finally(() => setSaving(false));
   };
 
   const visible = tasks?.filter((t) => filter === 'ALL' || t.status === filter) ?? [];
@@ -55,7 +57,7 @@ export default function Tasks() {
           onChange={(e) => setDescription(e.target.value)}
         />
         <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
-        <button className="btn primary" type="submit">Add task</button>
+        <button className="btn primary" type="submit" disabled={saving}>Add task</button>
       </form>
 
       {(error || actionError) && <p className="error">{error ?? actionError}</p>}

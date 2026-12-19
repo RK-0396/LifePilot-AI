@@ -8,6 +8,7 @@ export default function Reminders() {
   const [title, setTitle] = useState('');
   const [time, setTime] = useState('');
   const [actionError, setActionError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const run = async (action: () => Promise<unknown>) => {
     try {
@@ -21,12 +22,13 @@ export default function Reminders() {
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !time) return;
+    if (!title.trim() || !time || saving) return;
+    setSaving(true);
     void run(async () => {
       await api.createReminder(title, time);
       setTitle('');
       setTime('');
-    });
+    }).finally(() => setSaving(false));
   };
 
   return (
@@ -38,7 +40,7 @@ export default function Reminders() {
       <form className="card form-row" onSubmit={onSubmit}>
         <input placeholder="Remind me to…" value={title} onChange={(e) => setTitle(e.target.value)} />
         <input type="datetime-local" value={time} onChange={(e) => setTime(e.target.value)} />
-        <button className="btn primary" type="submit">Add reminder</button>
+        <button className="btn primary" type="submit" disabled={saving}>Add reminder</button>
       </form>
 
       {(error || actionError) && <p className="error">{error ?? actionError}</p>}
