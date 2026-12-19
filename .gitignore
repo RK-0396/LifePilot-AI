@@ -1,0 +1,19 @@
+# Environment
+.env
+*.env.local
+
+# Java / Maven
+backend/**/target/
+*.class
+*.log
+.mvn/wrapper/maven-wrapper.jar
+
+# Node
+node_modules/
+dist/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.DS_Store
