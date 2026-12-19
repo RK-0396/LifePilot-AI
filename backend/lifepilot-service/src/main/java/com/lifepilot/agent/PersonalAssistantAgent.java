@@ -91,8 +91,9 @@ public class PersonalAssistantAgent {
                     .content();
         } catch (RuntimeException ex) {
             log.error("LLM call failed", ex);
-            return "Sorry, I couldn't reach the AI service right now. Please check the OpenAI configuration "
-                    + "and try again.";
+            return "Sorry, something went wrong while talking to the AI service. Some changes may already "
+                    + "have been saved, so please check your tasks, reminders, notes and expenses before trying "
+                    + "again. If this keeps happening, check the OpenAI configuration.";
         }
         if (response == null || response.isBlank()) {
             response = "Sorry, I don't have a response for that.";
