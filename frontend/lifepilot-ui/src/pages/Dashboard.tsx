@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { api } from '../services/api';
-import { formatDate, formatDateTime, formatMoney } from '../services/format';
+import { formatDate, formatMoney, formatWallClock } from '../services/format';
 import { useAsync } from '../hooks/useAsync';
 
 export default function Dashboard() {
@@ -57,7 +57,7 @@ export default function Dashboard() {
             {reminders.data?.slice(0, 6).map((r) => (
               <li key={r.id}>
                 <span>{r.title}</span>
-                <span className="muted">{formatDateTime(r.reminderTime)}</span>
+                <span className="muted">{formatWallClock(r.reminderTime)}</span>
               </li>
             ))}
           </ul>

@@ -1,6 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { api } from '../services/api';
-import { formatDateTime } from '../services/format';
+import { formatWallClock } from '../services/format';
 import { useAsync } from '../hooks/useAsync';
 
 export default function Reminders() {
@@ -50,7 +50,7 @@ export default function Reminders() {
             <li key={r.id} className={r.notified ? 'done' : ''}>
               <strong>{r.title}</strong>
               <div className="row-actions">
-                <span className="muted">{formatDateTime(r.reminderTime)}</span>
+                <span className="muted">{formatWallClock(r.reminderTime)}</span>
                 <span className={`badge ${r.notified ? 'completed' : 'pending'}`}>
                   {r.notified ? 'Delivered' : 'Scheduled'}
                 </span>

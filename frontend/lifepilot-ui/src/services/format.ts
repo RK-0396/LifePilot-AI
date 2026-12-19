@@ -9,6 +9,9 @@ export const formatDateTime = (iso: string) =>
     minute: '2-digit',
   });
 
+// Shows the wall-clock time of an ISO timestamp with offset (the app timezone), not the browser's.
+export const formatWallClock = (iso: string) => formatDateTime(iso.slice(0, 19));
+
 export const formatMoney = (amount: number, currency = 'INR') =>
   new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(amount);
 
