@@ -24,5 +24,7 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
     List<Task> findByUserIdAndStatusInAndTitleContainingIgnoreCase(
             UUID userId, Collection<TaskStatus> statuses, String title);
 
+    List<Task> findByUserIdAndTitleContainingIgnoreCase(UUID userId, String title);
+
     List<Task> findTop5ByUserIdOrderByCreatedAtDesc(UUID userId);
 }

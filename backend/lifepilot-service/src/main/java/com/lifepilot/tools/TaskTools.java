@@ -52,9 +52,9 @@ public class TaskTools {
             + "If several tasks match, the matches are returned so you can ask the user which one.")
     public String completeTask(
             @ToolParam(description = "Task id (UUID) or title text") String taskIdOrTitle) {
-        Task task = resolveSingleTask(taskIdOrTitle);
+        Task task = resolveSingleTask(taskIdOrTitle, false);
         if (task == null) {
-            return ambiguousOrMissing(taskIdOrTitle);
+            return ambiguousOrMissing(taskIdOrTitle, false);
         }
         return "Task completed: " + describe(taskService.completeTask(task.getId()));
     }
@@ -67,9 +67,9 @@ public class TaskTools {
             @ToolParam(description = "New due date in yyyy-MM-dd format", required = false) String dueDate,
             @ToolParam(description = "New status: PENDING, IN_PROGRESS or COMPLETED", required = false)
             String status) {
-        Task task = resolveSingleTask(taskIdOrTitle);
+        Task task = resolveSingleTask(taskIdOrTitle, true);
         if (task == null) {
-            return ambiguousOrMissing(taskIdOrTitle);
+            return ambiguousOrMissing(taskIdOrTitle, true);
         }
         TaskRequest request = new TaskRequest(
                 ToolInputs.isBlank(title) ? task.getTitle() : title,
@@ -79,23 +79,28 @@ public class TaskTools {
         return "Task updated: " + describe(taskService.updateTask(task.getId(), request));
     }
 
-    private Task resolveSingleTask(String taskIdOrTitle) {
+    private Task resolveSingleTask(String taskIdOrTitle, boolean includeCompleted) {
         if (ToolInputs.isBlank(taskIdOrTitle)) {
             throw new IllegalArgumentException("A task id or title is required");
         }
         if (looksLikeUuid(taskIdOrTitle)) {
             return taskService.getTask(ToolInputs.uuid(taskIdOrTitle));
         }
-        List<Task> matches = taskService.findOpenTasksByTitle(taskIdOrTitle);
+        List<Task> matches = findByTitle(taskIdOrTitle, includeCompleted);
         return matches.size() == 1 ? matches.getFirst() : null;
     }
 
-    private String ambiguousOrMissing(String title) {
-        List<Task> matches = taskService.findOpenTasksByTitle(title);
+    private List<Task> findByTitle(String title, boolean includeCompleted) {
+        return includeCompleted ? taskService.findTasksByTitle(title) : taskService.findOpenTasksByTitle(title);
+    }
+
+    private String ambiguousOrMissing(String title, boolean includeCompleted) {
+        List<Task> matches = findByTitle(title, includeCompleted);
+        String kind = includeCompleted ? "task" : "open task";
         if (matches.isEmpty()) {
-            return "No open task matches '" + title + "'. Nothing was changed.";
+            return "No " + kind + " matches '" + title + "'. Nothing was changed.";
         }
-        return describeAll("Several open tasks match '" + title + "'. Nothing was changed; ask the user which one",
+        return describeAll("Several " + kind + "s match '" + title + "'. Nothing was changed; ask the user which one",
                 matches);
     }
 

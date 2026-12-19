@@ -82,6 +82,10 @@ public class TaskService {
     }
 
     @Transactional(readOnly = true)
+    public List<Task> findTasksByTitle(String titleFragment) {
+        return repository.findByUserIdAndTitleContainingIgnoreCase(currentUser.currentUserId(), titleFragment.trim());
+    }
+
     public List<Task> findOpenTasksByTitle(String titleFragment) {
         return repository.findByUserIdAndStatusInAndTitleContainingIgnoreCase(
                 currentUser.currentUserId(), OPEN_STATUSES, titleFragment.trim());
