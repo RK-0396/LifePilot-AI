@@ -115,8 +115,12 @@ public class TaskService {
     }
 
     private void applyStatus(Task task, TaskStatus status) {
+        if (status != TaskStatus.COMPLETED) {
+            task.setCompletedAt(null);
+        } else if (task.getStatus() != TaskStatus.COMPLETED || task.getCompletedAt() == null) {
+            task.setCompletedAt(clock.instant());
+        }
         task.setStatus(status);
-        task.setCompletedAt(status == TaskStatus.COMPLETED ? clock.instant() : null);
     }
 
     public record TaskCreation(Task task, boolean created) {
